@@ -18,7 +18,9 @@ agave-cocktail fundamentals, built from two one-page cheat sheets.
 - **Menu anchors** — allergy warnings and house notes
 - **Videos** — 4 verified YouTube videos with watch-on-YouTube fallback links
 
-Progress (checklist, known cards/words, best scores) saves server-side.
+**Live:** https://mxmdgames.github.io/espiritu/ — static GitHub Pages build
+(`pages/` + `.github/workflows/pages.yml`); progress saves to localStorage there.
+The original artifact build saves progress server-side.
 
 ## Cheat sheets
 
