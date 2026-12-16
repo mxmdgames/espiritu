@@ -24,10 +24,12 @@ export default defineConfig({
       { find: /^lucide-react$/, replacement: nm("lucide-react/dist/esm/lucide-react.js") },
       { find: /^tailwindcss$/, replacement: nm("tailwindcss/index.css") },
       { find: /^tailwindcss-safe-area$/, replacement: nm("tailwindcss-safe-area/index.css") },
+      { find: "./assets/agave-cocktail-cheat-sheet.pdf", replacement: fileURLToPath(new URL("./pdf-agave.ts", import.meta.url)) },
+      { find: "./assets/espiritu-stage-cheat-sheet.pdf", replacement: fileURLToPath(new URL("./pdf-stage.ts", import.meta.url)) },
     ],
   },
   build: {
-    outDir: fileURLToPath(new URL("./dist", import.meta.url)),
+    outDir: fileURLToPath(new URL("../docs", import.meta.url)),
     emptyOutDir: true,
   },
 });
