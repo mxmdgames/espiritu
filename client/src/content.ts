@@ -190,7 +190,8 @@ export type Video = {
   teaches: string; watchFor: string; url: string; embed: string;
 };
 
-// Verified 2026-12-16 via YouTube oEmbed (title/channel) + watch-page lengthSeconds.
+// Verified via YouTube oEmbed (title/channel) + watch-page lengthSeconds:
+// agave/margarita/mezcal 2026-12-16; glasses/plates/stages 2026-12-17.
 export const VIDEOS: Video[] = [
   {
     id: "v-agave-basics", topic: "Agave spirits basics",
@@ -220,13 +221,40 @@ export const VIDEOS: Video[] = [
     embed: "https://www.youtube-nocookie.com/embed/iVrHsQ_e2ek",
   },
   {
-    id: "v-service", topic: "Fine-dining service",
-    title: "How to Take Restaurant Orders Accurately — Professional Order Taking Techniques",
-    channel: "Pro Waiter Academy", runtime: "7:36",
-    teaches: "Fine-dining order system: prep before approach, seat numbers, course sequence, allergies, repeat-back.",
-    watchFor: "Repeat-back + allergy handling — the same moves as your 3 questions and wave pacing.",
-    url: "https://www.youtube.com/watch?v=nAs5ceu35Vs",
-    embed: "https://www.youtube-nocookie.com/embed/nAs5ceu35Vs",
+    id: "v-carry-glasses", topic: "Carry 3 glasses in one hand",
+    title: "The Secret to Carrying 10 Glasses Like a Pro Server",
+    channel: "Waiter, There's more!", runtime: "3:52",
+    teaches: "Real hands, real glassware: the grip for carrying 3, then 4–5 glasses in one hand without clinking or dropping — and when not to carry that many.",
+    watchFor: "Start with 3 and practice empty first. Fingers between stems/bases, never grabbing bowls or rims — and a tray still wins for full cocktails in a crowded room.",
+    url: "https://www.youtube.com/watch?v=oywibNUbDKs",
+    embed: "https://www.youtube-nocookie.com/embed/oywibNUbDKs",
+  },
+  {
+    id: "v-carry-3plates-one-hand", topic: "Carry 3 plates in one hand",
+    title: "How to carry 3 plates!",
+    channel: "Waiter, There's more!", runtime: "1:12",
+    teaches: "Three plates stacked on one hand and forearm, shown by a working fine-dining waiter — first plate on index finger and thumb, second slid underneath, third resting on the forearm.",
+    watchFor: "Practice with empty, cool plates first. Stacked plates tilt, so sauced or piping-hot dishes are where this breaks down — if Espíritu's house way is two-plus-one or a tray, house way wins.",
+    url: "https://www.youtube.com/watch?v=cPNmAWmUMME",
+    embed: "https://www.youtube-nocookie.com/embed/cPNmAWmUMME",
+  },
+  {
+    id: "v-carry-plates", topic: "Carry 3 plates, the standard way",
+    title: "How to carry plates - restaurant server training",
+    channel: "Real Server Training", runtime: "3:49",
+    teaches: "The standard three-plate carry: two plates stacked safely in one hand and forearm, third plate in the free hand — plus remembering seat numbers before the table number.",
+    watchFor: "Thumb and pinky hooked over the rim, middle three fingers and palm carrying the weight (no pinching, no thumb in the food). Second plate rests on thumb, pinky, and forearm so it never touches the food below.",
+    url: "https://www.youtube.com/watch?v=qQKEnRA68i4",
+    embed: "https://www.youtube-nocookie.com/embed/qQKEnRA68i4",
+  },
+  {
+    id: "v-stages-service", topic: "Stages of service, fine dining",
+    title: "How To Serve A 3 Course Dinner In A Fine Dining",
+    channel: "Waiter, There's more!", runtime: "12:14",
+    teaches: "A real fine-dining service filmed at Säröhus in Sweden: a full 3-course dinner for two guests, starter to dessert, covering serving technique, presentation, and guest interaction at each stage.",
+    watchFor: "The sequence underneath the polish — greet, drinks, course, clear, next course, dessert — is your wave pacing in formal dress. Note how he approaches, presents, and clears without reaching across guests.",
+    url: "https://www.youtube.com/watch?v=yCMSn3FftKs",
+    embed: "https://www.youtube-nocookie.com/embed/yCMSn3FftKs",
   },
 ];
 

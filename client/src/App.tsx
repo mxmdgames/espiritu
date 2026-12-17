@@ -595,7 +595,7 @@ function Videos() {
     <div className="pt-6">
       <h1 className="serif text-3xl font-bold">Watch & learn</h1>
       <p className="mt-1 text-[var(--dim)]">
-        Four short videos that back up the cheat sheets. If an embed won't play in-app, use the YouTube link under it.
+        Real people, real service — agave basics plus the carries and the full stages of service. If an embed won't play in-app, use the YouTube link under it.
       </p>
       <div className="mt-6 space-y-8">
         {VIDEOS.map((v) => (
