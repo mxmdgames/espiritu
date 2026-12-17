@@ -191,7 +191,8 @@ export type Video = {
 };
 
 // Verified via YouTube oEmbed (title/channel) + watch-page lengthSeconds:
-// agave/margarita/mezcal 2026-12-16; glasses/plates/stages 2026-12-17.
+// agave/margarita/mezcal 2026-12-16; glasses/plates/stages 2026-12-17;
+// 4-plate carry (OtpZCpg7GBs, same Waiter, There's more! presenter) 2026-12-17.
 export const VIDEOS: Video[] = [
   {
     id: "v-agave-basics", topic: "Agave spirits basics",
@@ -230,13 +231,13 @@ export const VIDEOS: Video[] = [
     embed: "https://www.youtube-nocookie.com/embed/oywibNUbDKs",
   },
   {
-    id: "v-carry-3plates-one-hand", topic: "Carry 3 plates in one hand",
-    title: "How to carry 3 plates!",
-    channel: "Waiter, There's more!", runtime: "1:12",
-    teaches: "Three plates stacked on one hand and forearm, shown by a working fine-dining waiter — first plate on index finger and thumb, second slid underneath, third resting on the forearm.",
-    watchFor: "Practice with empty, cool plates first. Stacked plates tilt, so sauced or piping-hot dishes are where this breaks down — if Espíritu's house way is two-plus-one or a tray, house way wins.",
-    url: "https://www.youtube.com/watch?v=cPNmAWmUMME",
-    embed: "https://www.youtube-nocookie.com/embed/cPNmAWmUMME",
+    id: "v-carry-4plates", topic: "Carry 4 plates — 3 in one hand",
+    title: "How To Carry 4 Plates At Once",
+    channel: "Waiter, There's more!", runtime: "6:32",
+    teaches: "Four plates in one trip from the same fine-dining waiter: three plates built up on one hand and forearm — first plate on index finger and thumb, second slid underneath, third resting on the forearm — with the fourth plate in the free hand.",
+    watchFor: "Practice with empty, cool plates first, and build up to the full four. Stacked plates tilt, so sauced or piping-hot dishes are where this breaks down — if Espíritu's house way is fewer plates or a tray, house way wins.",
+    url: "https://www.youtube.com/watch?v=OtpZCpg7GBs",
+    embed: "https://www.youtube-nocookie.com/embed/OtpZCpg7GBs",
   },
   {
     id: "v-carry-plates", topic: "Carry 3 plates, the standard way",

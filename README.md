@@ -16,7 +16,7 @@ agave-cocktail fundamentals, built from two one-page cheat sheets.
 - **Pacing trainer** — 8-step wave-pacing walkthrough
 - **Pronunciation drill** — 12 words (mezcal, reposado, añejo, sotol, …)
 - **Menu anchors** — allergy warnings and house notes
-- **Videos** — 7 verified YouTube videos (agave basics, 3-glass and 3-plate carries, stages of service) with watch-on-YouTube fallback links
+- **Videos** — 7 verified YouTube videos (agave basics, 3-glass carry, 4-plate carry with 3 in one hand, standard 3-plate carry, stages of service) with watch-on-YouTube fallback links
 
 **Live:** https://mxmdgames.github.io/espiritu/ — static GitHub Pages build
 (`pages/` + `.github/workflows/pages.yml`); progress saves to localStorage there.
