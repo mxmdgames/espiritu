@@ -10,9 +10,9 @@ agave-cocktail fundamentals, built from two one-page cheat sheets.
   pick the answers, get the spirit, build, exact line to say, what to tell the bartender,
   why it works, and what to avoid. Plus a food-order translator (oysters, ceviche, queso,
   birria, pescado, steak, spicy dishes, dessert)
-- **Flashcards** — 40 cards: spirits, guiding guests, flavor words, pairings, stage scripts
-- **Quiz** — 22 questions with saved best score
-- **Guest scenarios** — 10 pick-the-best-response drills
+- **Flashcards** — 43 cards: spirits, guiding guests, flavor words, pairings, stage drills
+- **Quiz** — 24 questions with saved best score
+- **Guest scenarios** — 12 pick-the-best-response drills
 - **Pacing trainer** — 8-step wave-pacing walkthrough
 - **Pronunciation drill** — 12 words (mezcal, reposado, añejo, sotol, …)
 - **Menu anchors** — allergy warnings and house notes

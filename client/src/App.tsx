@@ -27,7 +27,7 @@ function useCountdown() {
     return () => clearInterval(t);
   }, []);
   const diff = STAGE_AT - now;
-  if (diff <= 0) return "Stage time — Polish · Pace · Learn. You've got this.";
+  if (diff <= 0) return "Stage time — 3 questions, waves, never guess an allergen.";
   const days = Math.floor(diff / 86400000);
   const hours = Math.floor((diff % 86400000) / 3600000);
   const mins = Math.floor((diff % 3600000) / 60000);
@@ -50,7 +50,14 @@ export function App() {
   const [tab, setTab] = useState<Tab>("today");
   const progressQuery = useQuery({ queryKey: ["progress"], queryFn: () => api.getProgress({}) });
   const [local, setLocal] = useState<Progress | null>(null);
-  const progress: Progress = local ?? progressQuery.data?.progress ?? EMPTY;
+  const rawProgress: Progress = local ?? progressQuery.data?.progress ?? EMPTY;
+  // Drop saved ids for cards/items that no longer exist so counts stay honest.
+  const progress: Progress = {
+    ...rawProgress,
+    checklist: rawProgress.checklist.filter((id) => STUDY_PLAN.some((d) => d.items.some((i) => i.id === id))),
+    knownCards: rawProgress.knownCards.filter((id) => FLASHCARDS.some((c) => c.id === id)),
+    knownWords: rawProgress.knownWords.filter((id) => WORDS.some((w) => w.id === id)),
+  };
 
   const save = useMutation({
     mutationFn: (p: Progress) => api.saveProgress({ progress: p }),
@@ -163,9 +170,9 @@ function Today({ progress, readiness, update, go, onReset, resetting }: {
         <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[var(--flame)]">
           <Flame size={16} /> Espíritu Mesa · Stage Fri Dec 18, 5:30 PM
         </p>
-        <h1 className="serif mt-2 text-4xl font-bold leading-tight">Polish. Pace. Learn.</h1>
+        <h1 className="serif mt-2 text-4xl font-bold leading-tight">Guide. Pace. Confirm.</h1>
         <p className="mt-2 text-base text-[var(--dim)]">
-          You don't need mastery by Friday — you need coachable + prepared. That's the actual test.
+          Ask the 3 questions, pace the table in waves, and never guess an ingredient or allergen.
         </p>
         <p className="mt-3 inline-block rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-bold text-[var(--on-accent)]">{countdown}</p>
       </header>

@@ -36,8 +36,8 @@ export const FLASHCARDS: Flashcard[] = [
   { id: "pair-spicy", deck: "Pairings", front: "Spicy food", back: "A touch of sweetness calms heat. Avoid high-proof + high-heat together." },
   { id: "pair-dessert", deck: "Pairings", front: "Dessert", back: "Añejo neat, or a coffee/chocolate-leaning build." },
   // Espíritu stage
-  { id: "ppl", deck: "Espíritu stage", front: "Polish · Pace · Learn", back: "Polish from Miraval + Village Anchor fine dining. Pace from Lenny's grand opening + 500-seat volume. Learn menus fast, coachable — “let me confirm” beats guessing." },
-  { id: "arrival", deck: "Espíritu stage", front: "Say on arrival (5:10–5:15, all black)", back: "“Hi, I'm Kim Maddox, here for my 5:30 stage. Who would you like me to shadow, and where should I stand so I'm helpful but not in the way?”" },
+  { id: "wave0", deck: "Espíritu stage", front: "Wave 0 — first 5 minutes", back: "Greet, ask allergies, water down, cocktails fired. Drinks are the main event and take time — everything else paces off them." },
+  { id: "arrival", deck: "Espíritu stage", front: "Say on arrival (5:10–5:15, all black)", back: "“Hi, I'm here for my 5:30 stage. Who would you like me to shadow, and where should I stand so I'm helpful but not in the way?”" },
   { id: "askfirst", deck: "Espíritu stage", front: "Ask first thing", back: "“Tonight's market prices, seasonal ceviche/tostada/cut — and how do you want allergies communicated?”" },
   { id: "secret", deck: "Espíritu stage", front: "The cocktail menu is…", back: "Deliberately secret — curated annually, no online “spoilers,” drinks can be strong. Choose-your-own-adventure: guest describes likes, trusts the bartender." },
   { id: "phoenix", deck: "Espíritu stage", front: "The Phoenix", back: "Semi-spicy margarita, set ablaze." },
@@ -46,9 +46,12 @@ export const FLASHCARDS: Flashcard[] = [
   { id: "allergy", deck: "Espíritu stage", front: "Allergy central", back: "Nuts, dairy, egg whites, shellfish — across food AND cocktails. Agave drinks also hide sesame and gluten (beer/soy). Ask how allergies are flagged. Never guess an ingredient." },
   { id: "neverfire", deck: "Espíritu stage", front: "On stage, you never…", back: "Fire anything, take orders, run POS/food, or take solo tables unless told. Call the read instead: “Table 12's smalls are two-thirds done and drinks are low — ready for me to ask about firing the larges?”" },
   { id: "fullhands", deck: "Espíritu stage", front: "Full hands in / out", back: "Water, pre-bus, clear, reset, wipe. Call “behind / corner / hot.” Never stand idle — “What can I reset?” Phone away; questions saved for a lull." },
-  { id: "experience", deck: "Espíritu stage", front: "If asked about experience", back: "“Polish from Miraval and Village Anchor, pace from Lenny's grand opening and high volume, and I learn menus fast. I'm not an agave expert yet — I'll study your list and how you want it presented.”" },
-  { id: "close", deck: "Espíritu stage", front: "Close with the manager", back: "“Thanks for having me. I loved the energy and how much there is to learn here. What's the next step?”" },
+  { id: "hidden-allergens", deck: "Espíritu stage", front: "Hidden allergens in cocktails", back: "Nuts, dairy (clarified milk punch), egg white, sesame, and gluten (beer/soy) all hide in agave drinks. Stop, confirm with the bartender, never guess." },
+  { id: "before-leave", deck: "Espíritu stage", front: "Before you leave, write down…", back: "Tonight's MP prices + seasonal items, how allergies get flagged, who runs cocktails, seat numbering, and every name you learned. Notes beat memory by morning." },
   { id: "bring", deck: "Espíritu stage", front: "Bring Friday", back: "Pen + notebook · Title 4 + food handler (photo/copy) · all black, nice, comfortable closed-toe shoes." },
+  { id: "splitbase", deck: "Guide the guest", front: "“A little smoke, not full campfire”", back: "Split base: half blanco, half mezcal. Smoke as seasoning, not the whole drink — they can go smokier round two." },
+  { id: "mpitems", deck: "Espíritu stage", front: "“MP” on the menu means…", back: "Market price — it moves. Confirm tonight's price for ceviche, tostada, oysters, pescado, and cut of the day before you quote anything." },
+  { id: "secondcocktail", deck: "Espíritu stage", front: "Offer the second cocktail…", back: "Just before the larges land, while drinks are low — not after the food is already in front of them." },
 ];
 
 export type Mcq = { id: string; topic: string; q: string; options: string[]; answer: number; why: string };
@@ -75,7 +78,9 @@ export const QUIZ: Mcq[] = [
   { id: "q-checkback", topic: "Pacing", q: "Check back after every drop at…", options: ["Ten minutes", "Two bites or two minutes", "Only if they wave", "At checkout"], answer: 1, why: "Two bites or two minutes. Pre-bus + mark share plates between waves." },
   { id: "q-stage", topic: "Espíritu", q: "On stage, the larges look ready to fire. You…", options: ["Fire them yourself", "Call the read to your trainer and ask", "Tell the kitchen directly", "Wait silently"], answer: 1, why: "On stage you don't fire anything — you call the read: “ready for me to ask about firing the larges?”" },
   { id: "q-arrive", topic: "Espíritu", q: "Friday arrival plan:", options: ["5:30 sharp, jeans fine", "5:10–5:15, all black nice, closed-toe shoes, pen + notebook, Title 4 + food handler", "6:00, after rush", "Whenever — it's casual"], answer: 1, why: "Arrive early, dressed, documented. Ask who to shadow and where to stand." },
-  { id: "q-close", topic: "Espíritu", q: "Closing line with the manager:", options: ["“So… did I get it?”", "“Thanks for having me. I loved the energy and how much there is to learn here. What's the next step?”", "“I know agave inside out now.”", "Leave without a word"], answer: 1, why: "Grateful, hungry to learn, clear ask for the next step." },
+  { id: "q-hidden-allergens", topic: "Allergies", q: "Which of these can hide in an agave cocktail?", options: ["Only citrus", "Nuts, dairy, egg white, sesame, and gluten (beer/soy)", "Nothing — cocktails are allergen-free", "Only shellfish"], answer: 1, why: "Clarified milk punch means dairy; orgeat means nuts; aquafaba/egg white means foam. Stop and confirm — never guess." },
+  { id: "q-split", topic: "Guide the guest", q: "Guest wants “a little smoke, not full campfire.” Your move?", options: ["Full mezcal base", "Split base: half blanco, half mezcal", "No smoke at all", "Mezcal float on a sweet drink"], answer: 1, why: "A split base seasons with smoke instead of leading with it. They can go smokier round two." },
+  { id: "q-mp", topic: "Espíritu", q: "Guest asks the price of the whole pescado (MP). You…", options: ["Quote last week's price", "Confirm tonight's market price first — MP moves", "Say “it's reasonable”", "Skip it and pitch the burger"], answer: 1, why: "MP = market price. Ceviche, tostada, oysters, pescado, and cut of the day all need tonight's number." },
 ];
 
 export type Scenario = { id: string; guest: string; line: string; options: string[]; answer: number; why: string };
@@ -88,9 +93,11 @@ export const SCENARIOS: Scenario[] = [
   { id: "s5", guest: "Two sips in, wincing", line: "“Oof — this is way smokier than I expected.”", options: ["“That's how mezcal is.” (defend it)", "“Let me have them soften it for you.” Fix early.", "Ignore it — they'll adjust", "Charge them for a second drink"], answer: 1, why: "“Let me have them soften it” beats defending the drink. Check at two sips." },
   { id: "s6", guest: "Ceviche + oysters ordered", line: "“What pairs with the raw stuff?”", options: ["“Añejo neat.”", "“Something bright — blanco and high acid keeps it fresh against the ceviche.”", "“A coffee-leaning dessert build.”", "“The strongest thing we have.”"], answer: 1, why: "Raw/ceviche/oysters → bright blanco, high acid." },
   { id: "s7", guest: "Table crowding up, larges coming", line: "Guest, eyeing the full table: “Where's all this going to fit?”", options: ["Stack plates and hope", "“I'll course everything in waves so you can enjoy it and the table doesn't get crowded — sound good?” Then pre-bus and mark share plates.", "Cancel the larges", "Move them to another table"], answer: 1, why: "Waves, not courses — and say so up front. Table never floods." },
-  { id: "s8", guest: "Asks about a bottle you don't know", line: "“What's the story on that sotol?”", options: ["Invent a village and a family name", "“Great question — let me check with the bartender so I get it exactly right.”", "“It's… herbal?” and change the subject", "“Nobody orders that.”"], answer: 1, why: "Never bluff. “Let me confirm” beats guessing — that's the Learn in Polish–Pace–Learn." },
+  { id: "s8", guest: "Asks about a bottle you don't know", line: "“What's the story on that sotol?”", options: ["Invent a village and a family name", "“Great question — let me check with the bartender so I get it exactly right.”", "“It's… herbal?” and change the subject", "“Nobody orders that.”"], answer: 1, why: "Never bluff. “Let me confirm” beats guessing, every time." },
   { id: "s9", guest: "Dessert time, larges nearly done", line: "“We might be too full for dessert…”", options: ["Bring the check immediately", "Offer Carlotta + another drink while larges are mostly finished — not after checkout", "Push the whole dessert menu hard", "Say nothing"], answer: 1, why: "Dessert wave lands while larges finish, not after checkout." },
   { id: "s10", guest: "Trainer is slammed, you're idle", line: "(No guest — your trainer just got triple-sat.)", options: ["Check your phone by the pass", "Full hands: water, pre-bus, clear, reset — “What can I reset?”", "Take a solo table without asking", "Stand where you can watch"], answer: 1, why: "Never stand idle. Full hands in/out; call “behind / corner / hot.”" },
+  { id: "s11", guest: "Sweet tooth, nut allergy", line: "“Something sweet and tropical — but I'm allergic to nuts.”", options: ["“Los Caídos, coming up.” (you haven't checked what's in it)", "“Sweet and tropical, got it — and I'll flag the nut allergy with the bartender before they build anything, since tropical builds are where nuts hide.”", "“Then no cocktails for you.”", "“Nuts are only in food, you're fine.”"], answer: 1, why: "Sweet/tropical is exactly where orgeat (almond) and dairy hide. Flag first, build second." },
+  { id: "s12", guest: "Smoke-curious, first mezcal", line: "“I've never had mezcal. I don't want it to taste like an ashtray.”", options: ["“Full mezcal, neat. Go big.”", "“Then let's split it — half blanco, half mezcal, bright and citrusy. A whisper of smoke; if you love it, round two goes smokier.”", "“Skip agave entirely.”", "“Smoke is the whole point, trust me.”"], answer: 1, why: "Split base + bright citrus is the on-ramp. “Okay” to smoke usually means “a hint.”" },
 ];
 
 export type PacingStep = { id: string; prompt: string; options: string[]; answer: number; why: string };
@@ -143,16 +150,17 @@ export const STUDY_PLAN: PlanDay[] = [
       { id: "thu-3", label: "Quiz until 90%+", detail: "Retake until the misses are gone." },
       { id: "thu-4", label: "Guest scenarios + pacing trainer", detail: "Pick the best response; run the waves in order." },
       { id: "thu-5", label: "20-min mock: guide an imaginary guest", detail: "Out loud, start to finish: greet → 3 questions → waves → dessert." },
+      { id: "thu-6", label: "Allergy drill: hidden ingredients", detail: "Nuts, dairy, egg white, sesame, gluten — where each hides in cocktails, and the “let me check” line." },
     ],
   },
   {
     id: "fri", day: "Fri Dec 18", title: "Stage day — 5:30 PM",
     items: [
-      { id: "fri-1", label: "One read-through, then stop studying", detail: "Trust the reps. Coachable + prepared is the test." },
+      { id: "fri-1", label: "One read-through, then stop studying", detail: "Trust the reps: 3 questions, waves, allergy ask, never guess." },
       { id: "fri-2", label: "Lay out all black, nice + closed-toe shoes", detail: "Comfortable. You'll be on your feet." },
       { id: "fri-3", label: "Pack pen + notebook, Title 4, food handler", detail: "Photo/copy is fine." },
-      { id: "fri-4", label: "Arrive 5:10–5:15", detail: "“Hi, I'm Kim Maddox, here for my 5:30 stage…”" },
-      { id: "fri-5", label: "Polish – Pace – Learn", detail: "Full hands, fast feet. “Let me confirm” beats guessing." },
+      { id: "fri-4", label: "Arrive 5:10–5:15", detail: "Ask who to shadow and where to stand so you're helpful, not in the way." },
+      { id: "fri-5", label: "Run the waves", detail: "Wave 0 drinks first, check back at two bites/two minutes, full hands in and out." },
     ],
   },
 ];
@@ -463,11 +471,11 @@ export const CHEAT_SHEETS: CheatSheet[] = [
     id: "stage", title: "Espíritu Stage Cheat Sheet",
     subtitle: "Fri Dec 18 · 5:30 PM stage · arrive 5:10–5:15 · all black, nice · comfortable closed-toe shoes",
     sections: [
-      { heading: "Polish · Pace · Learn", lines: [
-        "Polish — Miraval + Village Anchor fine dining. Calm, precise, warm.",
-        "Pace — Lenny's grand opening + 500-seat volume. Full hands, fast feet.",
-        "Learn — menus fast, coachable. “Let me confirm” beats guessing.",
-        "Say on arrival: “Hi, I'm Kim Maddox, here for my 5:30 stage. Who would you like me to shadow, and where should I stand so I'm helpful but not in the way?”",
+      { heading: "Start of shift: shadow, stand, ask", lines: [
+        "Shadow your trainer; don't take orders, POS, food-running, or solo tables unless told.",
+        "Ask where to stand so you're helpful but not in the way — and where water, share plates, and resets live.",
+        "Ask first thing: tonight's market prices, seasonal ceviche/tostada/cut, and how allergies are communicated.",
+        "Say on arrival: “Hi, I'm here for my 5:30 stage. Who would you like me to shadow, and where should I stand so I'm helpful but not in the way?”",
       ]},
       { heading: "Pace in waves, not courses", lines: [
         "0 · Drinks — first 5 min: greet, allergies, water, cocktails fired. They're the main event and take time.",
@@ -501,7 +509,7 @@ export const CHEAT_SHEETS: CheatSheet[] = [
         "Guide: “Bright or smoky? Refreshing or spirit-forward? Spice tolerance?”",
         "Bright/citrus → oysters, ceviche. Smoke/reposado → birria, steak.",
       ]},
-      { heading: "How you win the stage", lines: [
+      { heading: "On the floor", lines: [
         "Follow your trainer. No orders, POS, food-running, solo tables unless told.",
         "Full hands in/out: water, pre-bus, clear, reset, wipe. Call “behind / corner / hot.”",
         "Learn names fast, thank by name. Phone away; questions saved for a lull.",
@@ -510,13 +518,15 @@ export const CHEAT_SHEETS: CheatSheet[] = [
         "Never guess ingredients, allergens, agave. Never stand idle — “What can I reset?”",
         "Ask: seat numbering? Allergen flagging? Who runs cocktails? Fire-garnish safety? “What do your best servers do that others don't?”",
       ]},
-      { heading: "If asked about experience", lines: [
-        "“Polish from Miraval and Village Anchor, pace from Lenny's grand opening and high volume, and I learn menus fast. I'm not an agave expert yet — I'll study your list and how you want it presented.”",
+      { heading: "Guide the guest in 30 seconds", lines: [
+        "“Bright and citrusy, or rich and spirit-forward? Any smoke okay, or keep it clean? Spicy, sweet, or neither?”",
+        "Repeat it back, tell the bartender the profile plus any allergies, then check at two sips: “How's that landing?”",
+        "“A little smoke” = split base (half blanco, half mezcal). Heat gets a number 1–10; warn before 7+.",
       ]},
-      { heading: "Bring · ask first · close", lines: [
+      { heading: "Bring · ask first · before you leave", lines: [
         "Bring: pen + notebook · Title 4 + food handler (photo/copy).",
         "Ask first thing: “Tonight's market prices, seasonal ceviche/tostada/cut — and how do you want allergies communicated?”",
-        "Close with the manager: “Thanks for having me. I loved the energy and how much there is to learn here. What's the next step?”",
+        "Before you leave, write down MP prices, seasonal items, allergy flagging, seat numbering, and names — while it's fresh.",
       ]},
     ],
   },
