@@ -192,7 +192,9 @@ export type Video = {
 
 // Verified via YouTube oEmbed (title/channel) + watch-page lengthSeconds:
 // agave/margarita/mezcal 2026-12-16; glasses/plates/stages 2026-12-17;
-// 4-plate carry (OtpZCpg7GBs, same Waiter, There's more! presenter) 2026-12-17.
+// 4-plate carry (OtpZCpg7GBs, same Waiter, There's more! presenter) 2026-12-17;
+// 4-glasses no-tray carry (5wp0lN1hD60, rocks glasses — not wine glasses,
+// thumbnail-checked) 2026-12-18, replacing the stemware carry video.
 export const VIDEOS: Video[] = [
   {
     id: "v-agave-basics", topic: "Agave spirits basics",
@@ -222,13 +224,13 @@ export const VIDEOS: Video[] = [
     embed: "https://www.youtube-nocookie.com/embed/iVrHsQ_e2ek",
   },
   {
-    id: "v-carry-glasses", topic: "Carry 3 glasses in one hand",
-    title: "The Secret to Carrying 10 Glasses Like a Pro Server",
-    channel: "Waiter, There's more!", runtime: "3:52",
-    teaches: "Real hands, real glassware: the grip for carrying 3, then 4–5 glasses in one hand without clinking or dropping — and when not to carry that many.",
-    watchFor: "Start with 3 and practice empty first. Fingers between stems/bases, never grabbing bowls or rims — and a tray still wins for full cocktails in a crowded room.",
-    url: "https://www.youtube.com/watch?v=oywibNUbDKs",
-    embed: "https://www.youtube-nocookie.com/embed/oywibNUbDKs",
+    id: "v-carry-glasses", topic: "Carry 4 glasses, no tray",
+    title: "HOW TO CARRY 4 OR 5 DRINKS WITHOUT A TRAY",
+    channel: "MrFredenza", runtime: "2:15",
+    teaches: "Four rocks glasses, no tray and no stemware: three built up in one hand — two side by side low on the fingers and palm, the third resting on top of them — with the fourth glass in the free hand, and how the same build stretches to five.",
+    watchFor: "Practice with empty glasses first and keep fingers low on the glass, off the rim. Full, icy cocktails are heavier and slicker than empties — if Espíritu's house way is a tray for a full round, house way wins.",
+    url: "https://www.youtube.com/watch?v=5wp0lN1hD60",
+    embed: "https://www.youtube-nocookie.com/embed/5wp0lN1hD60",
   },
   {
     id: "v-carry-4plates", topic: "Carry 4 plates — 3 in one hand",
