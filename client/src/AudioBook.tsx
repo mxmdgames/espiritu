@@ -7,18 +7,21 @@ import audiobookSrc from "./assets/menu-audiobook.m4a";
 
 export type LoopMode = "off" | "all" | "chapter";
 
-const STORE_KEY = "foh-menu-audiobook";
+// v2: cleaned audio with exact chapter cuts — a position saved against
+// the older, longer recording would land in the wrong dish.
+const STORE_KEY = "foh-menu-audiobook-v2";
+const AUDIOBOOK_SECONDS = 721.62;
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
 export function fmtTime(s: number): string {
   if (!Number.isFinite(s) || s < 0) s = 0;
-  const m = Math.floor(s / 60);
-  return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const total = Math.round(s);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
 export function chapterAt(time: number): number {
   let idx = 0;
-  AUDIOBOOK_CHAPTERS.forEach((c, i) => { if (time >= c.at - 2) idx = i; });
+  AUDIOBOOK_CHAPTERS.forEach((c, i) => { if (time >= c.at) idx = i; });
   return idx;
 }
 
@@ -33,7 +36,7 @@ export function useAudiobook() {
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(749.09);
+  const [duration, setDuration] = useState(AUDIOBOOK_SECONDS);
   const [speed, setSpeedState] = useState(1);
   const [loop, setLoop] = useState<LoopMode>("all");
   const [loopChapter, setLoopChapter] = useState(0);
@@ -51,7 +54,7 @@ export function useAudiobook() {
     const a = ref.current;
     if (!a) return;
     const onMeta = () => {
-      setDuration(a.duration || 749.09);
+      setDuration(a.duration || AUDIOBOOK_SECONDS);
       if (restored.current) return;
       restored.current = true;
       try {
@@ -59,7 +62,7 @@ export function useAudiobook() {
           { time?: number; speed?: number; loop?: LoopMode };
         if (s.speed && SPEEDS.includes(s.speed)) { a.playbackRate = s.speed; setSpeedState(s.speed); }
         if (s.loop === "off" || s.loop === "all" || s.loop === "chapter") setLoop(s.loop);
-        if (s.time && s.time > 3 && s.time < (a.duration || 749) - 5) {
+        if (s.time && s.time > 3 && s.time < (a.duration || AUDIOBOOK_SECONDS) - 5) {
           a.currentTime = s.time;
           setTime(s.time);
           setStarted(true);
@@ -89,19 +92,22 @@ export function useAudiobook() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // "Loop this dish": when narration crosses into the next chapter, go back.
+  // "Loop this dish": each chapter ends just before the next lead-in, so
+  // going back at the end repeats only this dish, name first.
   useEffect(() => {
     const a = ref.current;
     if (!a || loop !== "chapter" || !playing) return;
     const cur = AUDIOBOOK_CHAPTERS[loopChapter];
-    const next = AUDIOBOOK_CHAPTERS[loopChapter + 1];
-    if (cur && next && time >= next.at - 2) {
-      a.currentTime = Math.max(0, cur.at - 2);
-    } else if (cur && !next && time >= duration - 0.4) {
-      a.currentTime = Math.max(0, cur.at - 2);
-      void a.play().catch(() => {});
-    }
-  }, [time, loop, loopChapter, playing, duration]);
+    if (!cur) return;
+    // Poll tightly: timeupdate alone can overshoot into the next lead-in.
+    const id = window.setInterval(() => {
+      if (a.currentTime >= cur.end) {
+        a.currentTime = cur.at;
+        void a.play().catch(() => {});
+      }
+    }, 80);
+    return () => window.clearInterval(id);
+  }, [loop, loopChapter, playing]);
 
   // Lock-screen / headphone controls where the platform allows them.
   useEffect(() => {
@@ -118,7 +124,7 @@ export function useAudiobook() {
         const a = ref.current; if (a) a.currentTime = Math.max(0, a.currentTime - 15);
       });
       navigator.mediaSession.setActionHandler("seekforward", () => {
-        const a = ref.current; if (a) a.currentTime = Math.min(a.duration || 749, a.currentTime + 15);
+        const a = ref.current; if (a) a.currentTime = Math.min(a.duration || AUDIOBOOK_SECONDS, a.currentTime + 15);
       });
     } catch { /* not supported in this webview */ }
   }, []);
@@ -139,7 +145,7 @@ export function useAudiobook() {
     jump: (i: number, autoplay = true) => {
       const c = AUDIOBOOK_CHAPTERS[i]; if (!c) return;
       setLoopChapter(i);
-      player.seek(Math.max(0, c.at - 2));
+      player.seek(c.at);
       setStarted(true);
       if (autoplay) void ref.current?.play().catch(() => {});
     },
@@ -156,7 +162,7 @@ export function useAudiobook() {
     dismiss: () => { ref.current?.pause(); setStarted(false); },
     element: (
       <audio ref={ref} src={audiobookSrc} preload="metadata" loop={loop === "all"}
-        aria-label="Menu audiobook, 12 minutes 29 seconds" />
+        aria-label="Menu audiobook, 12 minutes 2 seconds" />
     ),
   };
   return player;
@@ -189,7 +195,7 @@ export function AudioBook({ player }: { player: Player }) {
         </p>
 
         <p className="mt-4 text-sm font-bold uppercase tracking-widest opacity-70" role="status">
-          {player.started ? `Now: ${cur?.label ?? ""}` : "Intro, then Queso at 0:15 · loops by default"}
+          {player.started ? `Now: ${cur?.label ?? ""}` : "Intro, then Queso at 0:14 · loops by default"}
         </p>
 
         <div className="mt-2 flex items-center gap-3">
@@ -199,7 +205,7 @@ export function AudioBook({ player }: { player: Player }) {
             {player.playing ? <Pause size={30} /> : <Play size={30} className="ml-1" />}
           </button>
           <div className="min-w-0 flex-1">
-            <input type="range" min={0} max={player.duration || 749} step={0.1} value={player.time}
+            <input type="range" min={0} max={player.duration || AUDIOBOOK_SECONDS} step={0.1} value={player.time}
               onChange={(e) => player.seek(Number(e.target.value))}
               aria-label="Seek in the menu audiobook"
               className="w-full accent-[#c8552e]" />
@@ -285,7 +291,7 @@ export function AudioBook({ player }: { player: Player }) {
                 return (
                   <li key={c.label}>
                     <button type="button" onClick={() => player.jump(i)}
-                      aria-label={`Play from ${c.label}, about ${fmtTime(c.at)}`}
+                      aria-label={`Play from ${c.label}, at ${fmtTime(c.at)}`}
                       aria-current={active ? "true" : undefined}
                       className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left font-semibold ${
                         active
@@ -304,7 +310,7 @@ export function AudioBook({ player }: { player: Player }) {
               })}
             </ol>
             <p className="mt-2 text-sm text-[var(--dim)]">
-              Jumps land a breath before the dish name, so you never miss the first word.
+              Every jump lands right on the dish name — no lead-in, no dead air. Looping a dish repeats only that dish, and the names pass starts right at Queso.
             </p>
           </>
         )}
