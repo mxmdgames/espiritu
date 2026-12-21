@@ -10,6 +10,7 @@ import {
 ALLERGIES, CHEAT_SHEETS, DISHES, FLASHCARDS, FOH_EXAM, FOOD_PAIRINGS, PACING, Q1_GUIDE, Q2_GUIDE, Q3_GUIDE,
 QUIZ, SCENARIOS, SELL_DRILLS, SERVICE_SIM, STUDY_PLAN, VIDEOS, WORDS, buildProfile, type AnswerGuide,
 } from "./content";
+import { AudioBook, AudioMiniBar, useAudiobook, type Player } from "./AudioBook";
 
 type Progress = ApiResponse<typeof api, "getProgress">["progress"];
 const EMPTY: Progress = { checklist: [], knownCards: [], knownWords: [], quizBest: 0, quizAttempts: 0, scenarioBest: 0, pacingBest: 0, examBest: 0, serviceBest: 0, notes: {} };
@@ -29,6 +30,7 @@ function shuffle<T>(arr: T[]): T[] {
 export function App() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("today");
+  const player = useAudiobook();
   const progressQuery = useQuery({ queryKey: ["progress"], queryFn: () => api.getProgress({}) });
   const [local, setLocal] = useState<Progress | null>(null);
   const rawProgress: Progress = local ?? progressQuery.data?.progress ?? EMPTY;
@@ -86,7 +88,7 @@ export function App() {
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       <main className="mx-auto w-full max-w-3xl px-4 pb-32">
         {tab === "today" && (
-          <Today progress={progress} readiness={readiness} update={update} go={setTab}
+          <Today progress={progress} readiness={readiness} update={update} go={setTab} player={player}
             onReset={() => reset.mutate()} resetting={reset.isPending} />
         )}
         {tab === "guide" && <Guide />}
@@ -121,7 +123,11 @@ export function App() {
         {tab === "videos" && <Videos />}
       </main>
 
+      {player.element}
       <nav aria-label="Training sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border)] bg-[var(--surface)] pb-safe">
+        {player.started && tab !== "today" && (
+          <AudioMiniBar player={player} openPlayer={() => setTab("today")} />
+        )}
         <div className="mx-auto grid max-w-3xl grid-cols-10">
           {tabs.map((t) => (
             <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-pressed={tab === t.id}
@@ -137,10 +143,10 @@ export function App() {
 
 /* ---------------- Today / study plan ---------------- */
 
-function Today({ progress, readiness, update, go, onReset, resetting }: {
+function Today({ progress, readiness, update, go, onReset, resetting, player }: {
   progress: Progress; readiness: number;
   update: (p: Partial<Progress>) => void; go: (t: Tab) => void;
-  onReset: () => void; resetting: boolean;
+  onReset: () => void; resetting: boolean; player: Player;
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const toggle = (id: string) =>
@@ -161,6 +167,8 @@ function Today({ progress, readiness, update, go, onReset, resetting }: {
           <button type="button" onClick={() => go("test")} className="rounded-full bg-[var(--flame)] px-4 py-2 text-sm font-bold text-white">FOH Test prep →</button>
         </div>
       </header>
+
+      <AudioBook player={player} />
 
       <section aria-label="Readiness" className="mt-6 rounded-[var(--radius)] bg-[var(--accent)] p-5 text-[var(--on-accent)]">
         <div className="flex items-end justify-between gap-4">
