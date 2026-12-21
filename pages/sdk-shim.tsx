@@ -31,6 +31,9 @@ type Progress = {
   quizAttempts: number;
   scenarioBest: number;
   pacingBest: number;
+  examBest: number;
+  serviceBest: number;
+  notes: Record<string, string>;
 };
 
 const EMPTY: Progress = {
@@ -41,9 +44,12 @@ const EMPTY: Progress = {
   quizAttempts: 0,
   scenarioBest: 0,
   pacingBest: 0,
+  examBest: 0,
+  serviceBest: 0,
+  notes: {},
 };
 
-const KEY = "espiritu-agave-training-progress";
+const KEY = "foh-training-progress";
 
 function load(): Progress {
   try {

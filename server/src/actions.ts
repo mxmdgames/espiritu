@@ -10,6 +10,9 @@ const progressShape = z.object({
   quizAttempts: z.number().int().min(0).max(10000).default(0),
   scenarioBest: z.number().int().min(0).max(100).default(0),
   pacingBest: z.number().int().min(0).max(100).default(0),
+  examBest: z.number().int().min(0).max(100).default(0),
+  serviceBest: z.number().int().min(0).max(100).default(0),
+  notes: z.record(z.string().max(80), z.string().max(4000)).default({}),
 });
 
 type Progress = z.infer<typeof progressShape>;
@@ -21,6 +24,9 @@ const EMPTY: Progress = {
   quizAttempts: 0,
   scenarioBest: 0,
   pacingBest: 0,
+  examBest: 0,
+  serviceBest: 0,
+  notes: {},
 };
 
 function parse(raw: string | undefined): Progress {
@@ -35,7 +41,7 @@ function parse(raw: string | undefined): Progress {
 
 export const Actions = {
   getProgress: defineAction({
-    description: "Returns saved training progress: checklist, known flashcards and words, and best drill scores.",
+    description: "Returns saved training progress: checklist, known flashcards and words, best drill/test scores, and ask-trainer fill-in answers.",
     request: z.object({}),
     response: z.object({ progress: progressShape }),
     async handler(ctx) {

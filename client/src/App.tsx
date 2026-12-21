@@ -2,39 +2,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import {
-BookOpen, Check, ChevronLeft, ChevronRight, FileText, Flame, GraduationCap, Languages, Layers,
-MessagesSquare, Play, RotateCcw, Shuffle, Trophy, UtensilsCrossed, Volume2, Waves, X,
+BookOpen, Check, ChevronLeft, ChevronRight, ClipboardCheck, Flame, GraduationCap, Languages, Layers,
+MessagesSquare, Play, RotateCcw, Search, Shuffle, Timer, Trophy, UtensilsCrossed, Volume2, Waves, X,
 } from "lucide-react";
 import { api, type ApiResponse } from "./api";
 import {
-CHEAT_SHEETS, FLASHCARDS, FOOD_PAIRINGS, MENU_LARGE, MENU_SMALL, PACING, Q1_GUIDE, Q2_GUIDE, Q3_GUIDE,
-QUIZ, SCENARIOS, STUDY_PLAN, VIDEOS, WORDS, buildProfile, type AnswerGuide,
+ALLERGIES, CHEAT_SHEETS, DISHES, FLASHCARDS, FOH_EXAM, FOOD_PAIRINGS, PACING, Q1_GUIDE, Q2_GUIDE, Q3_GUIDE,
+QUIZ, SCENARIOS, SELL_DRILLS, SERVICE_SIM, STUDY_PLAN, VIDEOS, WORDS, buildProfile, type AnswerGuide,
 } from "./content";
-import agaveCheatSheetPdf from "./assets/agave-cocktail-cheat-sheet.pdf";
-import stageCheatSheetPdf from "./assets/espiritu-stage-cheat-sheet.pdf";
 
 type Progress = ApiResponse<typeof api, "getProgress">["progress"];
-const EMPTY: Progress = { checklist: [], knownCards: [], knownWords: [], quizBest: 0, quizAttempts: 0, scenarioBest: 0, pacingBest: 0 };
+const EMPTY: Progress = { checklist: [], knownCards: [], knownWords: [], quizBest: 0, quizAttempts: 0, scenarioBest: 0, pacingBest: 0, examBest: 0, serviceBest: 0, notes: {} };
 
-type Tab = "today" | "guide" | "cards" | "quiz" | "guests" | "pace" | "say" | "menu" | "videos";
+type Tab = "today" | "guide" | "cards" | "quiz" | "guests" | "pace" | "say" | "menu" | "test" | "videos";
 
-const STAGE_AT = new Date("2026-12-18T17:30:00-07:00").getTime();
-
-function useCountdown() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(t);
-  }, []);
-  const diff = STAGE_AT - now;
-  if (diff <= 0) return "Stage time — 3 questions, waves, never guess an allergen.";
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  const mins = Math.floor((diff % 3600000) / 60000);
-  if (days > 0) return `${days}d ${hours}h to Friday 5:30 PM`;
-  if (hours > 0) return `${hours}h ${mins}m to Friday 5:30 PM`;
-  return `${mins}m to Friday 5:30 PM — arrive 5:10`;
-}
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -96,6 +77,7 @@ export function App() {
     { id: "pace", label: "Pace", icon: <Waves size={20} /> },
     { id: "say", label: "Say it", icon: <Volume2 size={20} /> },
     { id: "menu", label: "Menu", icon: <UtensilsCrossed size={20} /> },
+    { id: "test", label: "Test", icon: <ClipboardCheck size={20} /> },
     { id: "videos", label: "Videos", icon: <Play size={20} /> },
   ];
 
@@ -111,7 +93,7 @@ export function App() {
         {tab === "cards" && <Cards progress={progress} update={update} />}
         {tab === "quiz" && (
           <McqRunner
-            key="quiz" title="The quiz" subtitle={`${QUIZ.length} questions from both cheat sheets. Best score saves.`}
+            key="quiz" title="The quiz" subtitle={`${QUIZ.length} questions: agave, guiding guests, pacing, and the fall/winter 2026 menu spec. Best score saves.`}
             items={QUIZ.map((q) => ({ id: q.id, kicker: q.topic, prompt: q.q, options: q.options, answer: q.answer, why: q.why }))}
             best={progress.quizBest}
             onFinish={(pct) => update({ quizBest: Math.max(progress.quizBest, pct), quizAttempts: progress.quizAttempts + 1 })}
@@ -135,11 +117,12 @@ export function App() {
         )}
         {tab === "say" && <SayIt progress={progress} update={update} />}
         {tab === "menu" && <Menu />}
+        {tab === "test" && <FohTest progress={progress} update={update} />}
         {tab === "videos" && <Videos />}
       </main>
 
       <nav aria-label="Training sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border)] bg-[var(--surface)] pb-safe">
-        <div className="mx-auto grid max-w-3xl grid-cols-9">
+        <div className="mx-auto grid max-w-3xl grid-cols-10">
           {tabs.map((t) => (
             <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-pressed={tab === t.id}
               className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-2 text-[10px] font-semibold ${tab === t.id ? "text-[var(--flame)]" : "text-[var(--dim)]"}`}>
@@ -159,7 +142,6 @@ function Today({ progress, readiness, update, go, onReset, resetting }: {
   update: (p: Partial<Progress>) => void; go: (t: Tab) => void;
   onReset: () => void; resetting: boolean;
 }) {
-  const countdown = useCountdown();
   const [confirmReset, setConfirmReset] = useState(false);
   const toggle = (id: string) =>
     update({ checklist: progress.checklist.includes(id) ? progress.checklist.filter((x) => x !== id) : [...progress.checklist, id] });
@@ -168,29 +150,33 @@ function Today({ progress, readiness, update, go, onReset, resetting }: {
     <div>
       <header className="pt-6">
         <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[var(--flame)]">
-          <Flame size={16} /> Espíritu Mesa · Stage Fri Dec 18, 5:30 PM
+          <Flame size={16} /> FOH Training · Fall/winter 2026 menu
         </p>
         <h1 className="serif mt-2 text-4xl font-bold leading-tight">Guide. Pace. Confirm.</h1>
         <p className="mt-2 text-base text-[var(--dim)]">
-          Ask the 3 questions, pace the table in waves, and never guess an ingredient or allergen.
+          You have the job — now master the actual menu. Ask the 3 questions, pace the table in waves, know every allergy and sub, and never guess an ingredient.
         </p>
-        <p className="mt-3 inline-block rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-bold text-[var(--on-accent)]">{countdown}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => go("menu")} className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]">20-dish menu spec →</button>
+          <button type="button" onClick={() => go("test")} className="rounded-full bg-[var(--flame)] px-4 py-2 text-sm font-bold text-white">FOH Test prep →</button>
+        </div>
       </header>
 
       <section aria-label="Readiness" className="mt-6 rounded-[var(--radius)] bg-[var(--accent)] p-5 text-[var(--on-accent)]">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold opacity-80">Stage readiness</p>
+            <p className="text-sm font-semibold opacity-80">Test readiness</p>
             <p className="serif text-5xl font-bold">{readiness}%</p>
           </div>
           <ul className="text-right text-sm leading-6 opacity-90">
             <li>Cards known {progress.knownCards.length}/{FLASHCARDS.length}</li>
             <li>Quiz best {progress.quizBest}%{progress.quizAttempts ? ` · ${progress.quizAttempts} run${progress.quizAttempts > 1 ? "s" : ""}` : ""}</li>
             <li>Guests {progress.scenarioBest}% · Pace {progress.pacingBest}%</li>
+            <li>FOH exam {progress.examBest}% · Service sim {progress.serviceBest}%</li>
             <li>Words {progress.knownWords.length}/{WORDS.length}</li>
           </ul>
         </div>
-        <div className="mt-4 h-3 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-valuenow={readiness} aria-valuemin={0} aria-valuemax={100} aria-label="Stage readiness">
+        <div className="mt-4 h-3 overflow-hidden rounded-full bg-black/25" role="progressbar" aria-valuenow={readiness} aria-valuemin={0} aria-valuemax={100} aria-label="Test readiness">
           <div className="h-full rounded-full bg-[var(--gold)] transition-all" style={{ width: `${readiness}%` }} />
         </div>
       </section>
@@ -400,7 +386,7 @@ function McqRunner({ title, subtitle, items, best, ordered = false, onFinish }: 
         <h1 className="serif mt-2 text-5xl font-bold">{pct}%</h1>
         <p className="mt-2 text-lg text-[var(--dim)]">
           {score} of {deck.length} correct · best {Math.max(best, pct)}%
-          {pct === 100 ? " — flawless. Friday-ready." : pct >= 90 ? " — nearly there. Review the misses below." : pct >= 70 ? " — solid. One more run on the misses." : " — good reps. Flip the flashcards, then run it again."}
+          {pct === 100 ? " — flawless. Test-ready." : pct >= 90 ? " — nearly there. Review the misses below." : pct >= 70 ? " — solid. One more run on the misses." : " — good reps. Flip the flashcards, then run it again."}
         </p>
         {misses.length > 0 && (
           <section aria-label="Review your misses" className="mt-6">
@@ -530,45 +516,145 @@ function SayIt({ progress, update }: { progress: Progress; update: (p: Partial<P
   );
 }
 
-/* ---------------- Menu reference ---------------- */
+/* ---------------- Menu spec + allergy filter ---------------- */
+
+function DishCard({ dish, highlight }: { dish: (typeof DISHES)[number]; highlight?: string }) {
+  return (
+    <article className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+      <h3 className="serif text-xl font-bold">{dish.name}</h3>
+      <p className="mt-1">{dish.components}</p>
+      <p className="mt-2 text-sm">
+        <span className="font-bold text-[var(--bad)]">Allergies:</span>{" "}
+        {dish.allergies.map((a, i) => (
+          <span key={a}>
+            {i > 0 ? ", " : ""}
+            {a === highlight ? <strong className="rounded bg-[var(--surface2)] px-1">{a}</strong> : a}
+          </span>
+        ))}
+      </p>
+      <p className="mt-1 text-sm">
+        <span className="font-bold text-[var(--good)]">Substitutions:</span> {dish.subs}
+      </p>
+      {dish.note && (
+        <p className="mt-2 rounded-xl border-2 border-[var(--flame)] bg-[var(--surface2)] p-3 text-sm font-semibold">
+          ⚠ {dish.note}
+        </p>
+      )}
+    </article>
+  );
+}
 
 function Menu() {
+  const [query, setQuery] = useState("");
+  const [allergy, setAllergy] = useState<string | null>(null);
+
+  const q = query.trim().toLowerCase();
+  const matchesSearch = (d: (typeof DISHES)[number]) =>
+    !q || `${d.name} ${d.components} ${d.allergies.join(" ")} ${d.subs}`.toLowerCase().includes(q);
+
+  const contains = DISHES.filter((d) => (!allergy || d.allergies.includes(allergy)) && matchesSearch(d));
+  const notListed = allergy ? DISHES.filter((d) => !d.allergies.includes(allergy) && matchesSearch(d)) : [];
+  const cevicheConfirm = allergy === "Shellfish" ? DISHES.find((d) => d.id === "ceviche") : undefined;
+
   return (
     <div className="pt-6">
-      <h1 className="serif text-3xl font-bold">Menu anchors</h1>
+      <h1 className="serif text-3xl font-bold">Fall/winter 2026 menu</h1>
       <p className="mt-1 text-[var(--dim)]">
-        Published menu (July 2025 images, espiritumesa.com) — latest public version, not guaranteed Friday.
-        Seafood/raw rotates daily; larges are built for sharing. Confirm market prices + seasonal items that night.
+        All {DISHES.length} dishes from the spec sheet — components, allergies, and substitutions exactly as
+        listed. Search a dish or ingredient, or pick an allergy to see every dish that contains it and what
+        subs exist.
       </p>
 
       <div className="mt-5 rounded-[var(--radius)] border-2 border-[var(--bad)] bg-[var(--surface)] p-5">
         <h2 className="serif text-xl font-bold text-[var(--bad)]">Allergy central</h2>
-        <p className="mt-1">Nuts, dairy, egg whites, shellfish — across food <em>and</em> cocktails. Agave drinks also hide sesame and gluten (beer/soy). Ask how allergies are flagged to kitchen/bar. Never guess an ingredient.</p>
+        <p className="mt-1">
+          Onion and garlic are in nearly everything. Dairy, avocado, gluten, and shellfish run through the
+          menu; honey, nuts, egg, sesame, and fish hide where guests won't expect them — and cocktails hide
+          nuts, dairy, egg white, sesame, and gluten too. Flag every allergy, confirm with the kitchen/bar,
+          never guess an ingredient.
+        </p>
       </div>
 
-      <section aria-label="Pequeños bocados" className="mt-7">
-        <h2 className="serif text-2xl font-bold">Pequeños bocados <span className="text-base font-medium text-[var(--dim)]">small</span></h2>
-        <ul className="mt-3 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4">
-          {MENU_SMALL.map((m) => (
-            <li key={m.name} className="flex items-baseline justify-between gap-4 py-3">
-              <span>{m.name}</span><span className="font-bold">{m.price}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <label className="mt-6 block">
+        <span className="serif text-xl font-bold">Search dishes & ingredients</span>
+        <span className="mt-2 flex items-center gap-2 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4">
+          <Search size={18} className="shrink-0 text-[var(--dim)]" />
+          <input
+            type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="Try: romesco, Magi onion, honey, farro…"
+            aria-label="Search dishes and ingredients"
+            className="w-full bg-transparent py-3 outline-none"
+          />
+        </span>
+      </label>
 
-      <section aria-label="Bocados grandes" className="mt-7">
-        <h2 className="serif text-2xl font-bold">Bocados grandes <span className="text-base font-medium text-[var(--dim)]">large / shared</span></h2>
-        <ul className="mt-3 divide-y divide-[var(--border)] rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4">
-          {MENU_LARGE.map((m) => (
-            <li key={m.name} className="flex items-baseline justify-between gap-4 py-3">
-              <span>{m.name}</span><span className="font-bold">{m.price}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <fieldset className="mt-6">
+        <legend className="serif text-xl font-bold">Pick an allergy</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" aria-pressed={allergy === null} onClick={() => setAllergy(null)}
+            className={`rounded-full px-4 py-2.5 text-sm font-bold ${allergy === null ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)] bg-[var(--surface)]"}`}>
+            All {DISHES.length} dishes
+          </button>
+          {ALLERGIES.map((a) => {
+            const count = DISHES.filter((d) => d.allergies.includes(a)).length;
+            return (
+              <button key={a} type="button" aria-pressed={allergy === a}
+                onClick={() => setAllergy(allergy === a ? null : a)}
+                aria-label={`Show dishes containing ${a} (${count} dishes)`}
+                className={`rounded-full px-4 py-2.5 text-sm font-bold ${allergy === a ? "bg-[var(--bad)] text-white" : "border border-[var(--border)] bg-[var(--surface)]"}`}>
+                {a} · {count}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
-      <section aria-label="Secret cocktails" className="mt-7 rounded-[var(--radius)] bg-[var(--accent)] p-5 text-[var(--on-accent)]">
+      {allergy ? (
+        <>
+          <h2 className="serif mt-7 text-2xl font-bold">
+            Contains {allergy} — {contains.length} dish{contains.length === 1 ? "" : "es"}
+          </h2>
+          <p className="mt-1 text-[var(--dim)]">Each card shows the substitutions the spec sheet allows. “None” means steer the guest elsewhere.</p>
+          <div className="mt-4 space-y-3">
+            {contains.map((d) => <DishCard key={d.id} dish={d} highlight={allergy} />)}
+            {contains.length === 0 && <p className="text-[var(--dim)]">No dishes match that search.</p>}
+          </div>
+
+          {cevicheConfirm && (
+            <div className="mt-6">
+              <h2 className="serif text-2xl font-bold text-[var(--flame)]">Confirm with kitchen</h2>
+              <p className="mt-1 text-[var(--dim)]">
+                Not printed as shellfish — but the handwritten note on the spec sheet says “aguachili rojo →
+                shellfish.” Check which aguachili is on it tonight.
+              </p>
+              <div className="mt-3"><DishCard dish={cevicheConfirm} /></div>
+            </div>
+          )}
+
+          <h2 className="serif mt-7 text-2xl font-bold">Not listed with {allergy} — {notListed.length}</h2>
+          <p className="mt-1 text-[var(--dim)]">
+            The spec sheet doesn't list {allergy} for these. That's not a guarantee — cross-contact and
+            tonight's prep are kitchen questions. Always flag the allergy.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {notListed.map((d) => (
+              <li key={d.id} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold">{d.name}</li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <>
+          <h2 className="serif mt-7 text-2xl font-bold">
+            {q ? `${contains.length} match${contains.length === 1 ? "" : "es"}` : "Every dish"}
+          </h2>
+          <div className="mt-4 space-y-3">
+            {contains.map((d) => <DishCard key={d.id} dish={d} />)}
+            {contains.length === 0 && <p className="text-[var(--dim)]">Nothing on the spec sheet matches “{query}”. Try an ingredient — or check the spelling against the sheet.</p>}
+          </div>
+        </>
+      )}
+
+      <section aria-label="Secret cocktails" className="mt-8 rounded-[var(--radius)] bg-[var(--accent)] p-5 text-[var(--on-accent)]">
         <h2 className="serif text-2xl font-bold">Cocktails — deliberately secret</h2>
         <p className="mt-2 opacity-90">Curated annually, no online “spoilers,” drinks can be strong. Choose-your-own-adventure: the guest describes likes and trusts the bartender.</p>
         <ul className="mt-4 space-y-3">
@@ -576,13 +662,6 @@ function Menu() {
           <li><strong>Los Caídos</strong> — skull vessel; margarita / piña colada / mai tai hybrid.</li>
           <li><strong>Chee-Chen Eet-Za</strong> — Mayan-temple vessel.</li>
         </ul>
-      </section>
-
-      <section aria-label="Agave in one breath" className="mt-7 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
-        <h2 className="serif text-2xl font-bold">Agave in one breath</h2>
-        <p className="mt-2"><strong>Blanco</strong> bright/clean · <strong>Reposado</strong> oak-rested, vanilla · <strong>Añejo</strong> aged, rich, sipping · <strong>Mezcal</strong> varied agaves, smoky/earthy.</p>
-        <p className="mt-2 text-[var(--dim)]">Bright/citrus → oysters, ceviche. Smoke/reposado → birria, steak.</p>
-        <p className="mt-3 font-semibold">Ask in a lull: seat numbering? Allergen flagging? Who runs cocktails? Fire-garnish safety? “What do your best servers do that others don't?”</p>
       </section>
     </div>
   );
@@ -628,28 +707,13 @@ function Videos() {
   );
 }
 
-/* ---------------- Cheat sheets (PDF links + full text) ---------------- */
-
-const CHEAT_SHEET_PDFS: Record<string, string> = {
-  agave: agaveCheatSheetPdf,
-  stage: stageCheatSheetPdf,
-};
+/* ---------------- Reference sheets (full text) ---------------- */
 
 function CheatSheets() {
   return (
-    <section aria-label="Cheat sheets" className="mt-8">
-      <h2 className="serif text-2xl font-bold">Your cheat sheets</h2>
-      <p className="mt-1 text-[var(--dim)]">Open the original one-pagers, or read the full text right here.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {CHEAT_SHEETS.map((sheet) => (
-          <a key={sheet.id} href={CHEAT_SHEET_PDFS[sheet.id]} target="_blank" rel="noreferrer"
-            aria-label={`Open the ${sheet.title} PDF`}
-            className="flex items-center gap-3 rounded-[var(--radius)] bg-[var(--accent)] p-4 font-bold text-[var(--on-accent)]">
-            <FileText size={24} className="shrink-0" />
-            <span>{sheet.title}<span className="block text-sm font-semibold opacity-80">Open PDF ↗</span></span>
-          </a>
-        ))}
-      </div>
+    <section aria-label="Reference sheets" className="mt-8">
+      <h2 className="serif text-2xl font-bold">Reference sheets</h2>
+      <p className="mt-1 text-[var(--dim)]">The full fall/winter 2026 menu spec and the agave guide, right here.</p>
       <div className="mt-4 space-y-3">
         {CHEAT_SHEETS.map((sheet) => (
           <details key={sheet.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -665,15 +729,442 @@ function CheatSheets() {
                 </ul>
               </div>
             ))}
-            <a href={CHEAT_SHEET_PDFS[sheet.id]} target="_blank" rel="noreferrer"
-              aria-label={`Open the ${sheet.title} PDF`}
-              className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-[var(--flame)] px-4 py-3 font-bold text-white">
-              <FileText size={18} /> Open the PDF
-            </a>
           </details>
         ))}
       </div>
     </section>
+  );
+}
+
+/* ---------------- FOH Test prep ---------------- */
+
+function FillIn({ id, label, prompt, progress, update }: {
+  id: string; label: string; prompt: string;
+  progress: Progress; update: (p: Partial<Progress>) => void;
+}) {
+  const saved = progress.notes[id] ?? "";
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? saved;
+  return (
+    <div className="rounded-[var(--radius)] border-2 border-dashed border-[var(--gold)] bg-[var(--surface)] p-4">
+      <p className="font-bold text-[var(--gold)]">✎ Ask trainer — {label}</p>
+      <p className="mt-1 text-sm text-[var(--dim)]">{prompt}</p>
+      <label className="mt-3 block">
+        <span className="sr-only">Your answer for {label}</span>
+        <textarea
+          value={value} rows={3} maxLength={4000}
+          placeholder="Type what your trainer tells you…"
+          aria-label={`Fill in: ${label}`}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={() => {
+            if (draft !== null && draft !== saved) update({ notes: { ...progress.notes, [id]: draft } });
+            setDraft(null);
+          }}
+          className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 outline-none"
+        />
+      </label>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-[var(--dim)]">
+          {draft !== null && draft !== saved ? "Unsaved changes" : saved ? "✓ Saved" : "Not filled in yet"}
+        </p>
+        <button type="button"
+          disabled={draft === null || draft === saved}
+          aria-label={`Save answer for ${label}`}
+          onClick={() => {
+            if (draft !== null) update({ notes: { ...progress.notes, [id]: draft } });
+            setDraft(null);
+          }}
+          className="rounded-xl bg-[var(--accent)] px-5 py-2.5 font-bold text-[var(--on-accent)] disabled:opacity-40">
+          Save
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MockExam({ progress, update }: { progress: Progress; update: (p: Partial<Progress>) => void }) {
+  const [idx, setIdx] = useState(0);
+  const [typed, setTyped] = useState("");
+  const [revealed, setRevealed] = useState(false);
+  const [results, setResults] = useState<Record<string, boolean>>({});
+  const [done, setDone] = useState(false);
+
+  const q = FOH_EXAM[idx];
+  const gradable = FOH_EXAM.filter((x) => x.answer);
+  const graded = gradable.filter((x) => x.id in results);
+  const correct = graded.filter((x) => results[x.id]).length;
+
+  const restart = () => { setIdx(0); setTyped(""); setRevealed(false); setResults({}); setDone(false); };
+
+  if (done || !q) {
+    const pct = gradable.length ? Math.round((correct / gradable.length) * 100) : 0;
+    const misses = gradable.filter((x) => results[x.id] === false);
+    const unfilled = FOH_EXAM.filter((x) => x.askTrainer && !(progress.notes[x.id] ?? "").trim());
+    return (
+      <div className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[var(--flame)]"><Trophy size={16} /> Mock exam complete</p>
+        <p className="serif mt-2 text-5xl font-bold">{pct}%</p>
+        <p className="mt-2 text-[var(--dim)]">
+          {correct} of {gradable.length} spec-sheet questions · best {Math.max(progress.examBest, pct)}%.
+          {unfilled.length > 0
+            ? ` ${unfilled.length} ask-trainer question${unfilled.length === 1 ? "" : "s"} still blank — those are the ones that can sink you, so get them filled.`
+            : " Every ask-trainer blank is filled in. That's the whole test covered."}
+        </p>
+        {misses.length > 0 && (
+          <>
+            <h3 className="serif mt-5 text-xl font-bold">Review the misses</h3>
+            <ul className="mt-2 space-y-3">
+              {misses.map((m) => (
+                <li key={m.id} className="rounded-xl bg-[var(--surface2)] p-4">
+                  <p className="font-semibold">{m.part} Q{m.n}. {m.q}</p>
+                  <p className="mt-1">{m.answer}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <button type="button" onClick={restart} className="mt-5 w-full rounded-xl bg-[var(--flame)] px-4 py-3 font-bold text-white">
+          Run the mock exam again
+        </button>
+      </div>
+    );
+  }
+
+  const advance = (gotIt: boolean | null) => {
+    const nextResults = gotIt === null ? results : { ...results, [q.id]: gotIt };
+    setResults(nextResults);
+    setTyped(""); setRevealed(false);
+    if (idx + 1 >= FOH_EXAM.length) {
+      const g = FOH_EXAM.filter((x) => x.answer);
+      const c = g.filter((x) => nextResults[x.id]).length;
+      const pct = g.length ? Math.round((c / g.length) * 100) : 0;
+      update({ examBest: Math.max(progress.examBest, pct) });
+      setDone(true);
+    } else {
+      setIdx(idx + 1);
+    }
+  };
+
+  return (
+    <div className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="flex items-center gap-3">
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--surface2)]" role="progressbar"
+          aria-valuenow={idx} aria-valuemin={0} aria-valuemax={FOH_EXAM.length} aria-label="Mock exam progress">
+          <div className="h-full bg-[var(--flame)] transition-all" style={{ width: `${(idx / FOH_EXAM.length) * 100}%` }} />
+        </div>
+        <span className="text-sm font-bold text-[var(--dim)]">{idx + 1}/{FOH_EXAM.length}</span>
+      </div>
+
+      <p className="mt-5 text-sm font-bold uppercase tracking-widest text-[var(--flame)]">
+        Part {q.part === "Food" ? "1 · Food" : "2 · Bar"} — Question {q.n}
+      </p>
+      <h3 className="serif mt-1 text-2xl font-bold leading-snug">{q.q}</h3>
+      {q.flag && (
+        <p className="mt-3 rounded-xl border-2 border-[var(--flame)] bg-[var(--surface2)] p-3 font-semibold">{q.flag}</p>
+      )}
+
+      {!revealed ? (
+        <>
+          <label className="mt-4 block">
+            <span className="font-semibold">Your answer (write it like the real test)</span>
+            <textarea
+              value={typed} rows={4} maxLength={4000}
+              placeholder="Type your answer before you peek…"
+              aria-label={`Your answer to ${q.part} question ${q.n}`}
+              onChange={(e) => setTyped(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 outline-none"
+            />
+          </label>
+          <button type="button" onClick={() => setRevealed(true)}
+            className="mt-3 w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-bold text-[var(--on-accent)]">
+            Reveal the answer
+          </button>
+        </>
+      ) : (
+        <div className="mt-4 space-y-3" role="status">
+          {typed.trim() && (
+            <div className="rounded-xl bg-[var(--surface2)] p-4">
+              <p className="text-sm font-bold uppercase tracking-wide text-[var(--dim)]">You wrote</p>
+              <p className="mt-1 whitespace-pre-wrap">{typed}</p>
+            </div>
+          )}
+          {q.answer && (
+            <div className="rounded-xl border-2 border-[var(--good)] bg-[var(--surface)] p-4">
+              <p className="text-sm font-bold uppercase tracking-wide text-[var(--good)]">Spec-sheet answer</p>
+              <p className="mt-1">{q.answer}</p>
+            </div>
+          )}
+          {q.askTrainer && (
+            <FillIn id={q.id} label={`${q.part} Q${q.n}`} prompt={q.askTrainer} progress={progress} update={update} />
+          )}
+          {q.answer ? (
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => advance(false)}
+                className="flex items-center justify-center gap-2 rounded-xl border-2 border-[var(--bad)] px-4 py-3 font-bold text-[var(--bad)]">
+                <X size={18} /> Missed it
+              </button>
+              <button type="button" onClick={() => advance(true)}
+                className="flex items-center justify-center gap-2 rounded-xl bg-[var(--good)] px-4 py-3 font-bold text-white">
+                <Check size={18} /> Got it
+              </button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => advance(null)}
+              className="w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-bold text-[var(--on-accent)]">
+              {idx + 1 >= FOH_EXAM.length ? "Finish" : "Next question"}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SellDrills() {
+  const [open, setOpen] = useState<string | null>(null);
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  return (
+    <div className="mt-4 space-y-3">
+      {SELL_DRILLS.map((d) => {
+        const isOpen = open === d.id;
+        return (
+          <article key={d.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+            <h3 className="serif text-xl font-bold">{d.title}</h3>
+            <p className="mt-1 text-[var(--dim)]">{d.prompt}</p>
+            {d.flag && (
+              <p className="mt-3 rounded-xl border-2 border-[var(--flame)] bg-[var(--surface2)] p-3 font-semibold">{d.flag}</p>
+            )}
+            <label className="mt-3 block">
+              <span className="font-semibold">Say it out loud, or type your pitch</span>
+              <textarea
+                value={typed[d.id] ?? ""} rows={3} maxLength={4000}
+                placeholder="Your sell line, allergies, subs…"
+                aria-label={`Your pitch for ${d.title}`}
+                onChange={(e) => setTyped({ ...typed, [d.id]: e.target.value })}
+                className="mt-2 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 outline-none"
+              />
+            </label>
+            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : d.id)}
+              className="mt-3 w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-bold text-[var(--on-accent)]">
+              {isOpen ? "Hide the model answer" : "Check against the model answer"}
+            </button>
+            {isOpen && (
+              <div className="mt-3" role="status">
+                <p className="rounded-xl bg-[var(--surface2)] p-4">{d.model}</p>
+                <p className="mt-3 font-bold">Did you hit every point?</p>
+                <ul className="mt-2 space-y-2">
+                  {d.mustMention.map((m) => {
+                    const key = `${d.id}:${m}`;
+                    return (
+                      <li key={key}>
+                        <label className="flex cursor-pointer items-start gap-3">
+                          <input type="checkbox" checked={Boolean(checked[key])}
+                            aria-label={`I mentioned: ${m}`}
+                            onChange={() => setChecked({ ...checked, [key]: !checked[key] })}
+                            className="mt-0.5 h-5 w-5 shrink-0 accent-[#2e7d46]" />
+                          <span className={checked[key] ? "line-through opacity-70" : ""}>{m}</span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function ServiceSim({ progress, update }: { progress: Progress; update: (p: Partial<Progress>) => void }) {
+  const [started, setStarted] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [misses, setMisses] = useState<(typeof SERVICE_SIM)[number][]>([]);
+  const finishedRef = useRef(false);
+
+  const done = started && idx >= SERVICE_SIM.length;
+
+  useEffect(() => {
+    if (!started || done) return;
+    const t = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(t);
+  }, [started, done]);
+
+  useEffect(() => {
+    if (done && !finishedRef.current) {
+      finishedRef.current = true;
+      const pct = Math.round((score / SERVICE_SIM.length) * 100);
+      update({ serviceBest: Math.max(progress.serviceBest, pct) });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
+
+  const restart = () => {
+    finishedRef.current = false;
+    setStarted(true); setIdx(0); setPicked(null); setScore(0); setElapsed(0); setMisses([]);
+  };
+
+  if (!started) {
+    return (
+      <div className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p>
+          {SERVICE_SIM.length} guests, live-fire: celiac, nut allergy, dairy-free, vegan, a martini order, a
+          spirit pour, shellfish, and a sell-the-dish. The clock runs like a real service test — answer the
+          way you'd answer at the table, graded against the spec sheet.
+        </p>
+        {progress.serviceBest > 0 && <p className="mt-2 font-semibold text-[var(--dim)]">Best so far: {progress.serviceBest}%</p>}
+        <button type="button" onClick={restart} className="mt-4 w-full rounded-xl bg-[var(--flame)] px-4 py-3 font-bold text-white">
+          Start the service test
+        </button>
+      </div>
+    );
+  }
+
+  if (done) {
+    const pct = Math.round((score / SERVICE_SIM.length) * 100);
+    const mins = Math.floor(elapsed / 60);
+    const secs = elapsed % 60;
+    return (
+      <div className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-[var(--flame)]"><Trophy size={16} /> Service test complete</p>
+        <p className="serif mt-2 text-5xl font-bold">{pct}%</p>
+        <p className="mt-2 text-[var(--dim)]">
+          {score} of {SERVICE_SIM.length} guests handled right · {mins}m {secs}s on the clock · best {Math.max(progress.serviceBest, pct)}%
+          {pct === 100 ? " — flawless service." : pct >= 75 ? " — strong. Review the misses and run it again." : " — good reps. Hit the menu spec, then run it again."}
+        </p>
+        {misses.length > 0 && (
+          <>
+            <h3 className="serif mt-5 text-xl font-bold">Review the misses</h3>
+            <ul className="mt-2 space-y-3">
+              {misses.map((m) => (
+                <li key={m.id} className="rounded-xl bg-[var(--surface2)] p-4">
+                  <p className="font-semibold">{m.guest}: {m.line}</p>
+                  <p className="mt-1 font-semibold text-[var(--good)]">✓ {m.options[m.answer]}</p>
+                  <p className="mt-1 text-sm text-[var(--dim)]">{m.why}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <button type="button" onClick={restart} className="mt-5 w-full rounded-xl bg-[var(--flame)] px-4 py-3 font-bold text-white">
+          Run the service test again
+        </button>
+      </div>
+    );
+  }
+
+  const item = SERVICE_SIM[idx] as (typeof SERVICE_SIM)[number];
+  const choose = (i: number) => {
+    if (picked !== null) return;
+    setPicked(i);
+    if (i === item.answer) setScore((s) => s + 1);
+    else setMisses((m) => [...m, item]);
+  };
+
+  return (
+    <div className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="flex items-center gap-3">
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--surface2)]" role="progressbar"
+          aria-valuenow={idx} aria-valuemin={0} aria-valuemax={SERVICE_SIM.length} aria-label="Service test progress">
+          <div className="h-full bg-[var(--flame)] transition-all" style={{ width: `${(idx / SERVICE_SIM.length) * 100}%` }} />
+        </div>
+        <span className="flex items-center gap-1 text-sm font-bold text-[var(--dim)]">
+          <Timer size={15} /> {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+        </span>
+        <span className="text-sm font-bold text-[var(--dim)]">{idx + 1}/{SERVICE_SIM.length} · {score} ✓</span>
+      </div>
+
+      <p className="mt-5 text-sm font-bold uppercase tracking-widest text-[var(--flame)]">{item.guest}</p>
+      <h3 className="serif mt-1 text-2xl font-bold leading-snug">{item.line}</h3>
+
+      <div className="mt-4 space-y-3">
+        {item.options.map((opt, i) => {
+          const isAnswer = i === item.answer;
+          const isPicked = i === picked;
+          const cls = picked === null
+            ? "border-[var(--border)] bg-[var(--bg)]"
+            : isAnswer
+              ? "border-[var(--good)] bg-[var(--bg)] text-[var(--good)]"
+              : isPicked
+                ? "border-[var(--bad)] bg-[var(--bg)] text-[var(--bad)]"
+                : "border-[var(--border)] bg-[var(--bg)] opacity-60";
+          return (
+            <button key={i} type="button" onClick={() => choose(i)} disabled={picked !== null}
+              aria-label={`Response ${i + 1}: ${opt}`}
+              className={`w-full rounded-[var(--radius)] border-2 p-4 text-left font-medium ${cls}`}>
+              {picked !== null && isAnswer ? "✓ " : picked !== null && isPicked ? "✗ " : ""}{opt}
+            </button>
+          );
+        })}
+      </div>
+
+      {picked !== null && (
+        <div className="mt-4 rounded-xl bg-[var(--surface2)] p-4" role="status">
+          <p className="font-bold">{picked === item.answer ? "Exactly right — that's the table answer." : "Not quite — here's the move:"}</p>
+          <p className="mt-1">{item.why}</p>
+          <button type="button" onClick={() => { setPicked(null); setIdx(idx + 1); }}
+            className="mt-3 w-full rounded-xl bg-[var(--accent)] px-4 py-3 font-bold text-[var(--on-accent)]">
+            {idx + 1 >= SERVICE_SIM.length ? "See my score" : "Next guest"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FohTest({ progress, update }: { progress: Progress; update: (p: Partial<Progress>) => void }) {
+  const askTrainer = FOH_EXAM.filter((q) => q.askTrainer);
+  const filled = askTrainer.filter((q) => (progress.notes[q.id] ?? "").trim()).length;
+  return (
+    <div className="pt-6">
+      <h1 className="serif text-3xl font-bold">FOH Test prep</h1>
+      <p className="mt-1 text-[var(--dim)]">
+        The exact test — 15 food questions, 11 bar questions — plus a timed service-test simulation.
+        Answers the spec sheet settles are revealed after you write yours. House-specific answers aren't
+        invented here: they're “ask trainer” blanks you fill in and save.
+      </p>
+      <p className="mt-3 inline-block rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-bold text-[var(--on-accent)]">
+        Mock exam best {progress.examBest}% · Service sim best {progress.serviceBest}% · Ask-trainer filled {filled}/{askTrainer.length}
+      </p>
+
+      <section aria-label="Mock exam" className="mt-8">
+        <h2 className="serif text-2xl font-bold">1 · Mock exam — the exact questions</h2>
+        <p className="mt-1 text-[var(--dim)]">Write your answer first, then reveal and grade yourself honestly.</p>
+        <MockExam progress={progress} update={update} />
+      </section>
+
+      <section aria-label="Sell the dish drills" className="mt-10">
+        <h2 className="serif text-2xl font-bold">2 · Sell-the-dish drills</h2>
+        <p className="mt-1 text-[var(--dim)]">Squash salad, clams, and the mesto pasta upsell — pitch out loud, then check every point.</p>
+        <SellDrills />
+      </section>
+
+      <section aria-label="Service test simulation" className="mt-10">
+        <h2 className="serif text-2xl font-bold">3 · True service-test simulation</h2>
+        <p className="mt-1 text-[var(--dim)]">Timed guests, graded against the spec sheet's allergies and subs.</p>
+        <ServiceSim progress={progress} update={update} />
+      </section>
+
+      <section aria-label="Ask trainer fill-ins" className="mt-10">
+        <h2 className="serif text-2xl font-bold">4 · Ask-trainer blanks</h2>
+        <p className="mt-1 text-[var(--dim)]">
+          Everything the spec sheet doesn't answer: to-go items, meat and seafood sources, well spirits,
+          brand lists, draft lines, Cubana/Michelada beers, seating chart and ghost seats, Sonoran beans.
+          Get each one from your trainer and save it here — {filled} of {askTrainer.length} filled.
+        </p>
+        <div className="mt-4 space-y-3">
+          {askTrainer.map((q) => (
+            <FillIn key={q.id} id={q.id} label={`${q.part} Q${q.n} — ${q.q}`}
+              prompt={q.askTrainer as string} progress={progress} update={update} />
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 
