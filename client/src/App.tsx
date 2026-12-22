@@ -11,6 +11,7 @@ ALLERGIES, CHEAT_SHEETS, DISHES, FLASHCARDS, FOH_EXAM, FOOD_PAIRINGS, PACING, Q1
 QUIZ, SCENARIOS, SELL_DRILLS, SERVICE_SIM, STUDY_PLAN, VIDEOS, WORDS, buildProfile, type AnswerGuide,
 } from "./content";
 import { AudioBook, AudioMiniBar, useAudiobook, type Player } from "./AudioBook";
+import { OneLines } from "./OneLines";
 
 type Progress = ApiResponse<typeof api, "getProgress">["progress"];
 const EMPTY: Progress = { checklist: [], knownCards: [], knownWords: [], quizBest: 0, quizAttempts: 0, scenarioBest: 0, pacingBest: 0, examBest: 0, serviceBest: 0, notes: {} };
@@ -167,6 +168,8 @@ function Today({ progress, readiness, update, go, onReset, resetting, player }: 
           <button type="button" onClick={() => go("test")} className="rounded-full bg-[var(--flame)] px-4 py-2 text-sm font-bold text-white">FOH Test prep →</button>
         </div>
       </header>
+
+      <OneLines />
 
       <AudioBook player={player} />
 
