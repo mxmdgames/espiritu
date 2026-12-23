@@ -13,6 +13,7 @@ QUIZ, SCENARIOS, SELL_DRILLS, SERVICE_SIM, STUDY_PLAN, VIDEOS, WORDS, buildProfi
 import { AudioBook, AudioMiniBar, useAudiobook, type Player } from "./AudioBook";
 import { OneLines } from "./OneLines";
 import { PomodoroTimer } from "./Pomodoro";
+import { AllergyDrill } from "./AllergyDrill";
 
 type Progress = ApiResponse<typeof api, "getProgress">["progress"];
 const EMPTY: Progress = { checklist: [], knownCards: [], knownWords: [], quizBest: 0, quizAttempts: 0, scenarioBest: 0, pacingBest: 0, examBest: 0, serviceBest: 0, notes: {} };
@@ -94,7 +95,14 @@ export function App() {
             onReset={() => reset.mutate()} resetting={reset.isPending} />
         )}
         {tab === "guide" && <Guide />}
-        {tab === "cards" && <Cards progress={progress} update={update} />}
+        {tab === "cards" && (
+          <>
+            <AllergyDrill />
+            <div className="mt-10 border-t border-[var(--border)] pt-2">
+              <Cards progress={progress} update={update} />
+            </div>
+          </>
+        )}
         {tab === "quiz" && (
           <McqRunner
             key="quiz" title="The quiz" subtitle={`${QUIZ.length} questions: agave, guiding guests, pacing, and the fall/winter 2026 menu spec. Best score saves.`}
@@ -168,6 +176,7 @@ function Today({ progress, readiness, update, go, onReset, resetting, player }: 
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => go("menu")} className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--on-accent)]">20-dish menu spec →</button>
           <button type="button" onClick={() => go("test")} className="rounded-full bg-[var(--flame)] px-4 py-2 text-sm font-bold text-white">FOH Test prep →</button>
+          <button type="button" onClick={() => go("cards")} className="rounded-full border-2 border-[var(--bad)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--bad)]">Allergy drill →</button>
         </div>
       </header>
 

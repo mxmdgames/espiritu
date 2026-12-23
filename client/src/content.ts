@@ -100,6 +100,24 @@ export const FLASHCARDS: Flashcard[] = [
   { id: "secondcocktail", deck: "On the floor", front: "Offer the second cocktail…", back: "Just before the larges land, while drinks are low — not after the food is already in front of them." },
 ];
 
+/* Allergy drill — FOH Test allergy questions only, answers taken solely from
+ * the fall/winter 2026 spec sheet and the test's derived answer key.
+ * House-specific questions with no answer in those materials are NOT given
+ * cards with invented answers; they appear once, on the ask-at-work card. */
+export type AllergyCard = { id: string; front: string; back: string; flag?: string };
+
+export const ALLERGY_CARDS: AllergyCard[] = [
+  { id: "allergy-gf-food", front: "Gluten, food menu — which dishes can be subbed to make them GF? (Test wants 2; know all 6)", back: "Burger — no bun · Flat Iron — GF · Cut of the Day — GF · Grilled Duck — no farro · Caesar — no croutons · Butternut Squash Salad — no bread." },
+  { id: "allergy-gf-raw", front: "Gluten, raw bar — which 2 dishes can be subbed to make them GF?", back: "Shrimp Tostada — GF, no Maggi onion · Oysters — GF, no Maggi onion." },
+  { id: "allergy-nut-duck", front: "A guest has a nut allergy. Which dish comes with nuts, and how is it modified?", back: "Grilled Duck — hazelnuts in the green romesco. Modify it with the no-nuts romesco." },
+  { id: "allergy-no-dairy-free", front: "Which dishes cannot be made dairy free?", back: "Queso · Mesto Pasta · Fish Platter · Caesar Salad. None of them has a dairy-free sub on the spec sheet — steer the guest to another dish." },
+  { id: "allergy-squash-salad", front: "Butternut Squash Salad — what are the allergies, and what are the subs?", back: "Allergies: Honey, Gluten, Dairy. Subs: No Ricotta, No Bread. Careful: the honey means it is not vegan, even without the ricotta." },
+  { id: "allergy-clams", front: "Clams — what are the allergies, and what are the subs?", back: "Allergies: Shellfish, Onion, Garlic, Gluten, Pork. Subs: Gluten Free, Pork Free.", flag: "Clams are crossed out on the current spec sheet — confirm the dish is even on before the test." },
+  { id: "allergy-papas-vegan", front: "Are the Papas Tacos vegan?", back: "No. The Chilliquiles Rojo is made with chicken stock, and the tacos carry queso fresco — not vegan, and not vegetarian either." },
+  { id: "allergy-ceviche-vegan", front: "What is the vegan path on this menu, per the spec sheet?", back: "Ceviche with no fish — that is the explicit vegan sub printed on the spec. Anything beyond that gets confirmed with the kitchen, never improvised." },
+  { id: "allergy-ask-at-work", front: "Which allergy questions are NOT answered by the spec sheet?", back: "Ask at work — these are house answers, so never guess them: (1) Which drinks should a guest with a gluten allergy avoid? (2) Which drinks should a guest with a nut allergy avoid? (3) Which drinks should a lactose-intolerant guest avoid? (4) Are the Sonoran beans vegan — why or why not?" },
+];
+
 export type Mcq = { id: string; topic: string; q: string; options: string[]; answer: number; why: string };
 
 export const QUIZ: Mcq[] = [
