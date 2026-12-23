@@ -12,6 +12,7 @@ QUIZ, SCENARIOS, SELL_DRILLS, SERVICE_SIM, STUDY_PLAN, VIDEOS, WORDS, buildProfi
 } from "./content";
 import { AudioBook, AudioMiniBar, useAudiobook, type Player } from "./AudioBook";
 import { OneLines } from "./OneLines";
+import { PomodoroTimer } from "./Pomodoro";
 
 type Progress = ApiResponse<typeof api, "getProgress">["progress"];
 const EMPTY: Progress = { checklist: [], knownCards: [], knownWords: [], quizBest: 0, quizAttempts: 0, scenarioBest: 0, pacingBest: 0, examBest: 0, serviceBest: 0, notes: {} };
@@ -125,6 +126,7 @@ export function App() {
       </main>
 
       {player.element}
+      <PomodoroTimer />
       <nav aria-label="Training sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border)] bg-[var(--surface)] pb-safe">
         {player.started && tab !== "today" && (
           <AudioMiniBar player={player} openPlayer={() => setTab("today")} />
